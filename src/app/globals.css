@@ -1,26 +1,135 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #e8eef8;
+  --background-alt: #f8fbff;
+  --foreground: #0b1325;
+  --muted: #475569;
+  --accent: #0ea5a3;
+  --accent-contrast: #031312;
+  --panel-bg: rgba(255, 255, 255, 0.78);
+  --panel-border: rgba(11, 19, 37, 0.14);
+  --assistant-bubble: rgba(255, 255, 255, 0.92);
+  --user-bubble: linear-gradient(135deg, #0ea5a3 0%, #0284c7 100%);
+  --user-text: #f6fffe;
 }
 
 @theme inline {
-  --color-background: var(--background);
+  --color-background: var(--background-alt);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-ibm-plex-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #040b1b;
+    --background-alt: #09152d;
+    --foreground: #eef4ff;
+    --muted: #9cb0d1;
+    --accent: #f97316;
+    --accent-contrast: #1a0d05;
+    --panel-bg: rgba(8, 16, 36, 0.82);
+    --panel-border: rgba(156, 176, 209, 0.24);
+    --assistant-bubble: rgba(14, 25, 50, 0.92);
+    --user-bubble: linear-gradient(135deg, #f97316 0%, #ea580c 55%, #c2410c 100%);
+    --user-text: #fff8f1;
   }
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background: var(--background);
+  background:
+    radial-gradient(circle at 15% 20%, rgba(14, 165, 163, 0.28), transparent 34%),
+    radial-gradient(circle at 88% 10%, rgba(249, 115, 22, 0.26), transparent 36%),
+    linear-gradient(160deg, var(--background), var(--background-alt));
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-space-grotesk), sans-serif;
+  overflow: hidden;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.glass-panel {
+  backdrop-filter: blur(14px);
+  background: var(--panel-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px rgba(2, 6, 23, 0.25);
+}
+
+.atmospheric-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 36%, black 25%, transparent 70%);
+}
+
+.message-enter {
+  animation: message-enter 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.typing-dot {
+  height: 7px;
+  width: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 78%, transparent);
+  animation: dot-bounce 0.9s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.45);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

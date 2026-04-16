@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PulseChat AI (Next.js + Groq)
 
-## Getting Started
+A production-style AI chatbot web app built with Next.js App Router and Groq API integration.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Modern chat UI with user and assistant message bubbles
+- Auto-scroll to latest message
+- Typing indicator while waiting for AI response
+- Send on Enter and button click
+- Fixed bottom input composer
+- Local storage chat persistence
+- Clear chat button
+- Copy assistant message button
+- Regenerate latest assistant response
+- Strong backend validation and structured API responses
+
+## Tech Stack
+
+- Next.js 16 (App Router)
+- React 19 + TypeScript
+- Tailwind CSS 4
+- Groq Chat Completions API
+
+## Project Structure
+
+```text
+src/
+	app/
+		api/chat/route.ts            # Backend route that talks to Groq
+		globals.css                  # Visual theme + animations
+		layout.tsx                   # Root layout + custom fonts
+		page.tsx                     # App entry
+	components/chat/
+		chat-app.tsx                 # Main chat orchestration
+		chat-header.tsx              # Header + clear chat
+		chat-input.tsx               # Composer
+		empty-state.tsx              # Starter prompts
+		message-bubble.tsx           # Chat bubble UI
+		typing-indicator.tsx         # Loading animation
+	lib/
+		chat-types.ts                # Shared API and UI types
+		chat-validation.ts           # Request sanitization + validation
+		groq.ts                      # Groq HTTP integration layer
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a local environment file:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.local.example .env.local
+```
 
-## Learn More
+Required values:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+GROQ_API_KEY=your_groq_api_key_here
+# Optional
+GROQ_MODEL=llama-3.3-70b-versatile
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Run Locally
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run dev
+```
 
-## Deploy on Vercel
+Open http://localhost:3000
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Contract
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Endpoint:
+
+```http
+POST /api/chat
+```
+
+Request body:
+
+```json
+{
+	"message": "Explain server components",
+	"history": [
+		{ "role": "user", "content": "What is Next.js?" },
+		{ "role": "assistant", "content": "Next.js is a React framework..." }
+	]
+}
+```
+
+Success response:
+
+```json
+{
+	"status": "success",
+	"message": "AI response generated successfully.",
+	"data": {
+		"reply": "Server Components run on the server...",
+		"model": "llama-3.3-70b-versatile",
+		"usage": {
+			"promptTokens": 123,
+			"completionTokens": 87,
+			"totalTokens": 210
+		}
+	}
+}
+```
+
+Error response:
+
+```json
+{
+	"status": "error",
+	"message": "Message cannot be empty.",
+	"data": null
+}
+```
+
+## Production Notes
+
+- Keep `GROQ_API_KEY` server-side only.
+- Do not expose secrets using `NEXT_PUBLIC_`.
+- For larger-scale deployments, add rate-limiting and request logging on `POST /api/chat`.
