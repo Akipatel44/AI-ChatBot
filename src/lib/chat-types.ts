@@ -14,6 +14,7 @@ export type ClientChatMessage = ConversationTurn & {
 export type ChatRequestBody = {
   message: string;
   history?: ConversationTurn[];
+  mode?: "normal" | "context_only" | "qa";
 };
 
 export type ChatUsage = {

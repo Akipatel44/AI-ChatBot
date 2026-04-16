@@ -1,0 +1,25 @@
+{
+  "serviceName": "EventEase Helpline",
+  "contact": {
+    "phone": "+1-555-123-4567",
+    "email": "support@eventease.local",
+    "supportUrl": "https://eventease.local/support"
+  },
+  "availability": {
+    "timezone": "UTC+5:30",
+    "hours": "Mon-Fri 09:00 - 18:00",
+    "holidays": "Public holidays"
+  },
+  "quickAnswers": [
+    {"q":"How can I contact support?","a":"You can call +1-555-123-4567 or email support@eventease.local."},
+    {"q":"What are your support hours?","a":"Our support team is available Mon-Fri 09:00 - 18:00 (UTC+5:30)."},
+    {"q":"How do I change my event date?","a":"To change an event date, go to Events → Select event → Edit → Update date. If you need help, contact support."},
+    {"q":"What payment methods do you accept?","a":"We accept major credit cards (Visa, MasterCard), and bank transfers. Contact billing for invoices."},
+    {"q":"Can I cancel and get a refund?","a":"Refunds depend on the plan and timing. See our refund policy at /support or contact support for details."},
+    {"q":"How to add attendees in bulk?","a":"Use the CSV upload in Events → Attendees → Import. Template available in the UI."},
+    {"q":"Is there a mobile app?","a":"We currently offer a mobile-friendly web app. Native mobile apps are planned—subscribe to announcements."},
+    {"q":"How do I get a custom quote for a large event?","a":"Email support@eventease.local with event details and team will reply with a custom quote."},
+    {"q":"Where are my event analytics?","a":"Analytics are in Events → Analytics. You can export CSV or view charts in the Analytics tab."},
+    {"q":"How to enable attendee check-in?","a":"Enable check-in in Event Settings → Features → Attendee Check-in. Then use the Check-in dashboard during the event."}
+  ]
+}

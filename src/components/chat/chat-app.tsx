@@ -86,6 +86,7 @@ export function ChatApp() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const [mode, setMode] = useState<"normal" | "context_only" | "qa">("normal");
 
   const messagesRef = useRef<ClientChatMessage[]>([]);
   const endOfMessagesRef = useRef<HTMLDivElement | null>(null);
@@ -143,6 +144,7 @@ export function ChatApp() {
           body: JSON.stringify({
             message,
             history,
+            mode,
           }),
         });
       } catch {
@@ -186,7 +188,7 @@ export function ChatApp() {
       ]);
       setIsLoading(false);
     },
-    [],
+    [mode],
   );
 
   const handleSend = useCallback(
@@ -275,6 +277,27 @@ export function ChatApp() {
         hasMessages={messages.length > 0}
         isLoading={isLoading}
         onClearChat={handleClearChat}
+        mode={mode}
+        onToggleMode={(m) => setMode(m)}
+        onLoadFaq={async () => {
+          // fetch public helpline.json and inject Q&A into chat
+          try {
+            const res = await fetch('/helpline.json');
+            const doc = await res.json();
+            if (Array.isArray(doc.quickAnswers)) {
+              const items = doc.quickAnswers.slice(0, 10);
+              const pairs: ClientChatMessage[] = [];
+              for (const qa of items) {
+                pairs.push(createMessage('user', qa.q));
+                pairs.push(createMessage('assistant', qa.a));
+              }
+
+              setMessages((prev) => [...prev, ...pairs]);
+            }
+          } catch {
+            // ignore
+          }
+        }}
       />
 
       <section className="glass-panel relative mt-4 flex flex-1 overflow-hidden rounded-[28px] border border-[var(--panel-border)]">

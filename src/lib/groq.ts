@@ -6,7 +6,8 @@ const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const REQUEST_TIMEOUT_MS = 20000;
 const DEFAULT_MODEL = process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile";
 
-const SYSTEM_PROMPT =
+// Base system prompt used for normal mode
+const BASE_SYSTEM_PROMPT =
   "You are a fast, practical AI assistant. Keep answers clear, accurate, and concise unless the user asks for depth.";
 
 type GroqCompletionResponse = {
@@ -37,9 +38,26 @@ export class ChatServiceError extends Error {
   }
 }
 
-function buildGroqMessages(message: string, history: ConversationTurn[]) {
+function buildGroqMessages(
+  message: string,
+  history: ConversationTurn[],
+  contextText?: string | null,
+  mode?: string,
+  contactFallback?: string | null,
+) {
+  if (mode === "context_only" && contextText) {
+    const system = `You are a support assistant grounded to the provided knowledge ONLY. Use the knowledge exactly as provided. Do NOT invent answers. If the answer is not contained in the provided knowledge, reply exactly: "I don't know. Please contact: ${contactFallback ?? "support"}."`;
+
+    return [
+      { role: "system", content: system },
+      { role: "system", content: `KNOWLEDGE:\n${contextText}` },
+      ...history,
+      { role: "user", content: message },
+    ];
+  }
+
   return [
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: BASE_SYSTEM_PROMPT },
     ...history,
     { role: "user", content: message },
   ];
@@ -80,9 +98,15 @@ function mapUpstreamError(response: Response, upstreamMessage?: string): ChatSer
 export async function requestGroqResponse({
   message,
   history,
+  contextText,
+  contextFallbackContact,
+  mode,
 }: {
   message: string;
   history: ConversationTurn[];
+  contextText?: string | null;
+  contextFallbackContact?: string | null;
+  mode?: "normal" | "context_only" | "qa";
 }): Promise<ChatSuccessData> {
   const apiKey = process.env.GROQ_API_KEY;
 
@@ -108,7 +132,13 @@ export async function requestGroqResponse({
       },
       body: JSON.stringify({
         model: DEFAULT_MODEL,
-        messages: buildGroqMessages(message, history),
+        messages: buildGroqMessages(
+          message,
+          history,
+          contextText ?? null,
+          mode ?? "normal",
+          contextFallbackContact ?? null,
+        ),
         temperature: 0.6,
         max_tokens: 1024,
       }),
